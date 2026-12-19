@@ -14,9 +14,18 @@ lakka_release:
   inner_tar_dir: Lakka-RPi4.aarch64-6.1
 
 # Cores to extract from the SquashFS and bundle.
-# Path inside the SquashFS is usr/lib/libretro/<name>.so
+# Path inside the SquashFS is usr/lib/libretro/<name>_libretro.so
 cores:
   - mupen64plus_next
+  - dolphin
+
+# Dolphin runtime data.
+# The Sys directory is required by the Dolphin libretro core.
+# TODO (release blocker): verify the license and redistribution rights
+# of every bundled file in this directory before publishing the addon.
+dolphin_sys:
+  src: usr/share/retroarch/system/dolphin-emu/Sys
+  dst: system/dolphin-emu/Sys
 
 # Files to copy from the SquashFS rootfs into the addon's runtime/ tree.
 # Paths are SquashFS-relative source -> addon runtime/ destination.
