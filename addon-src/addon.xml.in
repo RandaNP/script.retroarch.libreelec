@@ -11,8 +11,8 @@
     </extension>
     <extension point="xbmc.service" library="service.py" start="login"/>
     <extension point="xbmc.addon.metadata">
-        <summary lang="en_GB">Sideloaded RetroArch with tuned config for SM64 on Pi 4/5</summary>
-        <description lang="en_GB">Bundles a pre-tuned RetroArch (Lakka v6.1 build) and the Mupen64Plus-Next core for playing N64 games on LibreELEC. On first run, copies the runtime to /storage/retroarch/ and exposes a launcher you can wire to Kodi favourites. Tuned for Pi 4 (2GB) at 1080p60 with no bilinear scaling — also works on Pi 5.</description>
+        <summary lang="en_GB">Sideloaded RetroArch with tuned config for N64 and GameCube/Wii on Pi 4/5</summary>
+        <description lang="en_GB">Bundles a pre-tuned RetroArch (Lakka v6.1 build) with the Mupen64Plus-Next (N64) and Dolphin (GameCube/Wii) cores for playing on LibreELEC. On first run, copies the runtime to /storage/retroarch/ and exposes a launcher you can wire to Kodi favourites. N64 is tuned for Pi 4/5 at 60fps (640×480, cached interpreter).</description>
         <platform>linux</platform>
         <license>GPL-3.0-or-later</license>
         <source>https://github.com/guysoft/script.retroarch.libreelec</source>

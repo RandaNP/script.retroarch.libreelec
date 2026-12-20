@@ -8,9 +8,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 msgctxt "Addon Summary"
-msgid "Sideloaded RetroArch with tuned config for SM64 on Pi 4/5"
+msgid "Sideloaded RetroArch with tuned config for N64 and GameCube/Wii on Pi 4/5"
 msgstr ""
 
 msgctxt "Addon Description"
-msgid "Bundles a pre-tuned RetroArch (Lakka v6.1 build) and the Mupen64Plus-Next core for playing N64 games on LibreELEC."
+msgid "Bundles a pre-tuned RetroArch (Lakka v6.1 build) with the Mupen64Plus-Next (N64) and Dolphin (GameCube/Wii) cores for playing on LibreELEC."
 msgstr ""

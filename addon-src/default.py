@@ -32,7 +32,7 @@ def show_help():
         "RunScript(%s, <core>, <rom_path>)\n\n"
         "Example: RunScript(%s, mupen64plus_next, "
         "/storage/roms/n64/Super Mario 64 (USA).z64)\n\n"
-        "Bundled cores: mupen64plus_next"
+        "Bundled cores: mupen64plus_next, dolphin"
     ) % (ADDON_ID, ADDON_ID)
     xbmcgui.Dialog().textviewer(addon_name, msg)
 
