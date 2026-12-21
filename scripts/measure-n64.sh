@@ -27,7 +27,9 @@ RUN_CAP_S=240
 LOG=/tmp/measure-n64.log
 CLOCKS=/tmp/measure-n64.clocks
 CPUT=/tmp/measure-n64.cput
-ROM=/tmp/measure_rom.z64
+# Derive the staging extension from the source ROM: Dolphin recognises its
+# content by file extension, so an RVZ staged as .z64 fails to boot.
+ROM="/tmp/measure_rom.${ROM_SRC##*.}"
 STATE_DIR=/tmp/measure_states
 APPEND_CFG=/tmp/measure-append.cfg
 
