@@ -373,6 +373,12 @@ mkdir -p "$RUNTIME/config/Mupen64Plus-Next"
 # We replicate the layout so the working file lives where retroarch reads it.
 mkdir -p "$RUNTIME/~/.config/retroarch/config/Mupen64Plus-Next"
 cp "$REPO_ROOT/assets/configs/Mupen64Plus-Next.opt" "$RUNTIME/~/.config/retroarch/config/Mupen64Plus-Next/Mupen64Plus-Next.opt"
+# Dolphin core options resolve under the same literal "~" subtree. Guarded on
+# the core list so the asset is only shipped when Dolphin is bundled.
+if [[ " ${CORES[*]} " == *" dolphin "* ]]; then
+  mkdir -p "$RUNTIME/~/.config/retroarch/config/dolphin-emu"
+  cp "$REPO_ROOT/assets/configs/dolphin-emu.opt" "$RUNTIME/~/.config/retroarch/config/dolphin-emu/dolphin-emu.opt"
+fi
 cp "$REPO_ROOT/assets/configs/broadcom_icd.json" "$RUNTIME/etc/vulkan/icd.d/broadcom_icd.json"
 
 # Launcher script
