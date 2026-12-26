@@ -8,6 +8,25 @@ CORE="/storage/retroarch/cores/${CORE_NAME}_libretro.so"
 [ -f "$CORE" ]   || { echo "core not found: $CORE" >&2; exit 1; }
 [ -f "$ROM_IN" ] || { echo "rom not found: $ROM_IN" >&2; exit 1; }
 
+# Dolphin needs its Sys directory (Nintendo system files). The addon does not
+# bundle them (licence); they are fetched once on first launch, after the user
+# has given consent in the addon UI. If consent was not recorded, abort here
+# rather than downloading without agreement.
+if [ "$CORE_NAME" = "dolphin" ]; then
+    SYS_DST="/storage/retroarch/system/dolphin-emu/Sys"
+    CONSENT="/storage/retroarch/system/dolphin-emu/.sys-consent"
+    if [ ! -d "$SYS_DST" ] || [ ! -f "$SYS_DST/codehandler.bin" ]; then
+        if [ ! -f "$CONSENT" ]; then
+            echo "Dolphin system files not installed and consent not recorded." >&2
+            exit 2
+        fi
+        /storage/retroarch/fetch-dolphin-sys.sh || {
+            echo "Failed to fetch Dolphin system files." >&2
+            exit 1
+        }
+    fi
+fi
+
 # Copy rom to paren-free path (avoids shell-expansion/quoting issues that
 # previously caused segfaults during init).
 ROM_BASENAME=$(basename "$ROM_IN" | tr -d "()" | tr " " _)
