@@ -64,12 +64,22 @@ if m:
         if v:
             dolphin_sys[key] = v.group(1).strip()
 
+# Read the prebuilt Dolphin core release info.
+m = re.search(r'^dolphin_core:\s*\n((?:[ \t]+.+\n?)*)', y, re.M)
+dolphin_core = {}
+if m:
+    for key in ('release_tag', 'asset', 'url'):
+        v = re.search(r'^[ \t]+' + key + r':\s*(.+)$', m.group(1), re.M)
+        if v:
+            dolphin_core[key] = v.group(1).strip()
+
 out = {
     'tar_url': get('tar_url'),
     'tar_sha256_url': get('tar_sha256_url'),
     'inner_tar_dir': get('inner_tar_dir'),
     'cores': cores,
     'dolphin_sys': dolphin_sys,
+    'dolphin_core': dolphin_core,
 }
 print(json.dumps(out))
 " >"$WORK_DIR/recipe.json"
@@ -84,17 +94,14 @@ mapfile -t CORES < <(
 
 DOLPHIN_SYS_SRC=$(python3 -c "import json; print(json.load(open('$WORK_DIR/recipe.json'))['dolphin_sys'].get('src', ''))")
 DOLPHIN_SYS_DST=$(python3 -c "import json; print(json.load(open('$WORK_DIR/recipe.json'))['dolphin_sys'].get('dst', ''))")
+DOLPHIN_CORE_URL=$(python3 -c "import json; print(json.load(open('$WORK_DIR/recipe.json'))['dolphin_core'].get('url', ''))")
+DOLPHIN_CORE_ASSET=$(python3 -c "import json; print(json.load(open('$WORK_DIR/recipe.json'))['dolphin_core'].get('asset', ''))")
 
-if [[ " ${CORES[*]} " == *" dolphin "* ]]; then
-  for path in "$DOLPHIN_SYS_SRC" "$DOLPHIN_SYS_DST"; do
-    case "$path" in
-    "" | /* | .. | ../* | */.. | */../*)
-      echo "invalid Dolphin Sys path: $path" >&2
-      exit 1
-      ;;
-    esac
-  done
-fi
+# NOTE: the Dolphin Sys directory is NOT bundled. It contains Nintendo system
+# files that are not under an open-source licence, so the addon downloads them
+# on first launch (assets/launcher/fetch-dolphin-sys.sh) after user consent.
+# DOLPHIN_SYS_SRC/DST are still parsed from the recipe for the fetch script's
+# benefit but are not extracted from the SquashFS here.
 
 [ ${#CORES[@]} -gt 0 ] || {
   echo "no cores configured in recipe/runtime.yaml" >&2
@@ -151,18 +158,6 @@ UNSQUASH_PATHS=(
   etc/retroarch-joypad-autoconfig
 )
 
-if [[ " ${CORES[*]} " == *" dolphin "* ]]; then
-  [ -n "$DOLPHIN_SYS_SRC" ] || {
-    echo "Dolphin is enabled but dolphin_sys.src is missing" >&2
-    exit 1
-  }
-  [ -n "$DOLPHIN_SYS_DST" ] || {
-    echo "Dolphin is enabled but dolphin_sys.dst is missing" >&2
-    exit 1
-  }
-  UNSQUASH_PATHS+=("$DOLPHIN_SYS_SRC")
-fi
-
 unsquashfs -no-xattrs -d "$ROOT" "$SQFS" \
   "${UNSQUASH_PATHS[@]}" \
   >/dev/null
@@ -183,6 +178,19 @@ chmod +x "$RUNTIME/bin/retroarch"
 # Cores
 echo "[build] copying cores..."
 for core in "${CORES[@]}"; do
+  if [[ "$core" == "dolphin" && -n "$DOLPHIN_CORE_URL" ]]; then
+    # Dolphin comes from the prebuilt GitHub Release (post-#523), not the Lakka
+    # tar (whose v6.1 core predates #523 and deadlocks MKDD on aarch64).
+    echo "[build] downloading dolphin core: $DOLPHIN_CORE_URL"
+    dst="$RUNTIME/cores/dolphin_libretro.so"
+    curl -fL --progress-bar "$DOLPHIN_CORE_URL" -o "$dst"
+    [ -f "$dst" ] || {
+      echo "failed to download dolphin core" >&2
+      exit 1
+    }
+    chmod +x "$dst"
+    continue
+  fi
   src="$ROOT/usr/lib/libretro/${core}_libretro.so"
   [ -f "$src" ] || {
     echo "core missing: $src" >&2
@@ -193,27 +201,11 @@ for core in "${CORES[@]}"; do
   [ -f "$info_src" ] && cp -a "$info_src" "$RUNTIME/cores/"
 done
 
-# Dolphin Sys data
+# Dolphin Sys fetch script (downloads Nintendo system files on first launch).
 if [[ " ${CORES[*]} " == *" dolphin "* ]]; then
-  echo "[build] copying Dolphin Sys data..."
-
-  sys_src="$ROOT/$DOLPHIN_SYS_SRC"
-  sys_dst="$RUNTIME/$DOLPHIN_SYS_DST"
-
-  [ -d "$sys_src" ] || {
-    echo "Dolphin Sys directory missing: $sys_src" >&2
-    exit 1
-  }
-
-  [ -f "$sys_src/codehandler.bin" ] || {
-    echo "Dolphin Sys codehandler.bin missing" >&2
-    exit 1
-  }
-
-  mkdir -p "$(dirname "$sys_dst")"
-  cp -a "$sys_src" "$sys_dst"
-
-  echo "[build] Dolphin Sys copied: $(du -sh "$sys_dst" | awk '{print $1}')"
+  echo "[build] adding Dolphin Sys fetch script..."
+  cp "$REPO_ROOT/assets/launcher/fetch-dolphin-sys.sh" "$RUNTIME/fetch-dolphin-sys.sh"
+  chmod +x "$RUNTIME/fetch-dolphin-sys.sh"
 fi
 
 # Whitelist-based lib copy: ldd the aarch64 binaries via qemu-user-static

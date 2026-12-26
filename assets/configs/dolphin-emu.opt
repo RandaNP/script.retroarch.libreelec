@@ -47,11 +47,11 @@ dolphin_language = "1"
 dolphin_load_custom_textures = "disabled"
 dolphin_log_level = "1"
 dolphin_main_accurate_cpu_cache = "disabled"
-# libretro/dolphin#462: on aarch64, JITARM64 together with the main CPU thread
-# races the video/GPU loop and deadlocks the frontend at boot. Fixed upstream by
-# PR#523, but the bundled Lakka core predates it, so serialise CPU/video here.
-# Re-enable main_cpu_thread once a core carrying #523 is bundled.
-dolphin_main_cpu_thread = "disabled"
+# libretro/dolphin#462: on aarch64, JITARM64 with the main CPU thread races the
+# video/GPU loop and deadlocks the frontend at boot. Fixed upstream by PR#523.
+# The bundled core is built from a post-#523 revision (see recipe/runtime.yaml),
+# so the main CPU thread can stay enabled for full speed (~58 FPS on MKDD).
+dolphin_main_cpu_thread = "enabled"
 dolphin_main_mmu = "disabled"
 dolphin_max_anisotropy = "0"
 dolphin_mipmap_detection = "disabled"

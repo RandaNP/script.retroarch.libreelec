@@ -13,16 +13,33 @@ lakka_release:
   # SYSTEM is a SquashFS we unpack with unsquashfs.
   inner_tar_dir: Lakka-RPi4.aarch64-6.1
 
-# Cores to extract from the SquashFS and bundle.
-# Path inside the SquashFS is usr/lib/libretro/<name>_libretro.so
+# Cores to bundle. Each is sourced as follows:
+#   - mupen64plus_next: extracted from the Lakka SquashFS below.
+#   - dolphin: downloaded prebuilt from the dolphin_core GitHub Release (see
+#     below), because the Lakka v6.1 core predates libretro/dolphin#523 and
+#     deadlocks Mario Kart Double Dash on aarch64.
 cores:
   - mupen64plus_next
   - dolphin
 
+# Prebuilt Dolphin libretro core, built from libretro/dolphin @ 28d9a23 (which
+# includes the #523 GPU-loop-race fix) by the RandaNP/dolphin fork's
+# build-core workflow and published as a GitHub Release. The asset name carries
+# the short commit so the release is immutable; bump release_tag + asset to
+# rebuild against a newer Dolphin.
+dolphin_core:
+  release_tag: core-v0.2.0
+  asset: dolphin_libretro-28d9a23-aarch64.so
+  url: https://github.com/RandaNP/dolphin/releases/download/core-v0.2.0/dolphin_libretro-28d9a23-aarch64.so
+
 # Dolphin runtime data.
-# The Sys directory is required by the Dolphin libretro core.
-# TODO (release blocker): verify the license and redistribution rights
-# of every bundled file in this directory before publishing the addon.
+# The Sys directory (Nintendo system files) is required by the Dolphin libretro
+# core but is NOT bundled: those files are not under an open-source licence, so
+# redistributing them in the addon would be a licensing risk. Instead the addon
+# ships assets/launcher/fetch-dolphin-sys.sh, which downloads the Sys directory
+# from the public Lakka archive on first Dolphin launch, after the user gives
+# consent in the addon UI (see addon-src/default.py). The src/dst paths below
+# document where the files live in the Lakka archive and where they land locally.
 dolphin_sys:
   src: usr/share/retroarch/system/dolphin-emu/Sys
   dst: system/dolphin-emu/Sys
