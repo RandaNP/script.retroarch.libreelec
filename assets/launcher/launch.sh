@@ -53,6 +53,23 @@ export LIBGL_DRIVERS_PATH=/storage/retroarch/lib/gbm
 export LD_LIBRARY_PATH=/storage/retroarch/lib
 export VK_ICD_FILENAMES=/storage/retroarch/etc/vulkan/icd.d/broadcom_icd.json
 
+# RetroArch loads per-core options from "$HOME/.config/retroarch/config/<core>/".
+# With HOME=/storage that is /storage/.config/retroarch/config/. The addon ships
+# tuned options under /storage/retroarch/config/<core>/. Seed the directory
+# RetroArch actually reads from those, so tuned settings (e.g. Mupen's
+# cached_interpreter, which avoids the dynarec SIGSEGV) are applied. Seed only
+# when the target is missing, so options a user changed later survive.
+for opt in /storage/retroarch/config/*/*.opt; do
+    [ -f "$opt" ] || continue
+    rel=${opt#/storage/retroarch/config/}
+    core_dir=${rel%%/*}
+    dst="/storage/.config/retroarch/config/$core_dir/${rel##*/}"
+    if [ ! -f "$dst" ]; then
+        mkdir -p "/storage/.config/retroarch/config/$core_dir"
+        cp -f "$opt" "$dst"
+    fi
+done
+
 /storage/retroarch/bin/retroarch \
     --verbose \
     --config /storage/retroarch/config/retroarch.cfg \
