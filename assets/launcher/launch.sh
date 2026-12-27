@@ -44,6 +44,10 @@ systemctl stop kodi 2>/dev/null
 sleep 3
 
 cd /storage/retroarch
+# RetroArch expands "~/..." config paths via HOME. The shipped config uses
+# ~ paths (upstream design); without HOME they resolve literally and the core
+# misses system files. Export HOME so ~ always means /storage.
+export HOME=/storage
 export GBM_BACKENDS_PATH=/storage/retroarch/lib/gbm
 export LIBGL_DRIVERS_PATH=/storage/retroarch/lib/gbm
 export LD_LIBRARY_PATH=/storage/retroarch/lib
